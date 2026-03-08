@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Clarity</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root {
+  --bg: #f5f0e8;
+  --bg2: #ede8df;
+  --surface: #ffffff;
+  --border: #ddd8ce;
+  --text: #1a1814;
+  --muted: #8a8478;
+  --frog: #2d5a1b;
+  --frog-bg: #eaf4e3;
+  --frog-border: #b8dba8;
+  --avoidance: #8b2020;
+  --avoidance-bg: #fdf0f0;
+  --accent: #1a1814;
+  --done: #a8a29a;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── AUTH ── */
+#authScreen {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 28px; padding: 48px 32px;
+  background: var(--bg);
+}
+
+.auth-word {
+  font-family: 'Crimson Pro', serif;
+  font-size: 64px;
+  font-weight: 300;
+  letter-spacing: -2px;
+  color: var(--text);
+  line-height: 1;
+}
+
+.auth-tagline {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.8;
+}
+
+.auth-btn {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--text); color: var(--bg);
+  border: none; border-radius: 8px;
+  padding: 13px 22px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+/* ── MAIN APP ── */
+#app { display: none; flex-direction: column; min-height: 100dvh; }
+#app.on { display: flex; }
+
+/* ── VIEWS ── */
+.view { display: none; flex-direction: column; flex: 1; }
+.view.active { display: flex; }
+
+/* ── NAV BAR ── */
+nav {
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  position: sticky; bottom: 0; z-index: 10;
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  padding: 10px 4px 12px;
+  background: none; border: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.08em;
+  color: var(--muted); cursor: pointer;
+  text-transform: uppercase;
+  transition: color 0.15s;
+  border-top: 2px solid transparent;
+}
+.nav-btn .nav-icon { font-size: 18px; line-height: 1; }
+.nav-btn.active { color: var(--text); border-top-color: var(--text); }
+
+/* ── HEADER ── */
+.view-header {
+  padding: 20px 18px 14px;
+  display: flex; align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.view-title {
+  font-family: 'Crimson Pro', serif;
+  font-size: 28px; font-weight: 300;
+  letter-spacing: -0.5px;
+}
+
+.header-action {
+  font-size: 11px; color: var(--muted);
+  background: none; border: none;
+  font-family: 'DM Mono', monospace;
+  cursor: pointer; letter-spacing: 0.04em;
+  padding: 4px 0;
+}
+
+/* ── CAPTURE VIEW ── */
+.capture-input-wrap {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.capture-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px; color: var(--text);
+  outline: none; resize: none;
+  line-height: 1.5;
+  min-height: 48px;
+}
+.capture-input:focus { border-color: var(--text); }
+.capture-input::placeholder { color: var(--muted); }
+
+.capture-hint {
+  font-size: 10px; color: var(--muted);
+  padding: 6px 2px 0;
+  letter-spacing: 0.04em;
+}
+
+.task-list { flex: 1; overflow-y: auto; padding: 12px 18px; }
+
+.task-section-label {
+  font-size: 9px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted);
+  padding: 12px 0 6px;
+}
+
+.task-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 6px;
+  box-shadow: var(--shadow);
+  transition: opacity 0.2s;
+  cursor: default;
+}
+
+.task-item.is-frog { border-color: var(--frog-border); background: var(--frog-bg); }
+.task-item.is-avoidance { border-left: 3px solid var(--avoidance); }
+.task-item.is-done { opacity: 0.45; }
+
+.task-check {
+  flex-shrink: 0; width: 20px; height: 20px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 1px; transition: all 0.15s;
+  background: none;
+}
+.task-check:active { transform: scale(0.9); }
+.task-item.is-frog .task-check { border-color: var(--frog); }
+.task-check.checked { background: var(--text); border-color: var(--text); }
+.task-check.checked::after { content: '✓'; color: var(--bg); font-size: 11px; }
+
+.task-body { flex: 1; min-width: 0; }
+
+.task-title {
+  font-size: 13px; line-height: 1.45;
+  word-break: break-word;
+}
+.task-item.is-done .task-title { text-decoration: line-through; color: var(--done); }
+
+.task-next {
+  font-size: 10px; color: var(--frog);
+  margin-top: 3px; font-style: italic;
+  font-family: 'Crimson Pro', serif;
+}
+
+.task-flags {
+  display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap;
+}
+
+.flag {
+  font-size: 9px; padding: 2px 7px;
+  border-radius: 20px; letter-spacing: 0.06em;
+  text-transform: uppercase; font-weight: 500;
+  border: 1px solid;
+}
+.flag.frog    { color: var(--frog); border-color: var(--frog-border); background: var(--frog-bg); }
+.flag.avoid   { color: var(--avoidance); border-color: #f0c0c0; background: var(--avoidance-bg); }
+.flag.complex { color: #6b4c00; border-color: #e0c878; background: #fdf8e8; }
+
+.task-menu-btn {
+  background: none; border: none;
+  color: var(--muted); cursor: pointer;
+  font-size: 18px; line-height: 1;
+  padding: 0 2px; flex-shrink: 0;
+  margin-top: -1px;
+}
+
+/* ── PLAN VIEW ── */
+.plan-scroll { flex: 1; overflow-y: auto; padding: 0 18px 24px; }
+
+.plan-date {
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 14px 0 6px;
+}
+
+.frog-slot {
+  background: var(--frog-bg);
+  border: 1.5px solid var(--frog-border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.frog-label {
+  font-size: 9px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--frog);
+  margin-bottom: 6px; display: flex;
+  align-items: center; gap: 6px;
+}
+
+.frog-task {
+  font-family: 'Crimson Pro', serif;
+  font-size: 20px; font-weight: 400;
+  color: var(--text); line-height: 1.3;
+}
+
+.frog-task.empty {
+  color: var(--muted); font-style: italic;
+  font-size: 16px;
+}
+
+.frog-select-btn {
+  margin-top: 10px;
+  background: none; border: 1px solid var(--frog-border);
+  color: var(--frog); border-radius: 6px;
+  padding: 6px 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.plan-section { margin-bottom: 8px; }
+
+.plan-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 6px;
+  box-shadow: var(--shadow);
+}
+
+.plan-item.filled { border-color: #c8c0b4; }
+
+.plan-num {
+  font-size: 10px; color: var(--muted);
+  width: 14px; flex-shrink: 0;
+  text-align: center;
+}
+
+.plan-task-name {
+  flex: 1; font-size: 13px;
+  color: var(--text);
+}
+
+.plan-task-name.empty {
+  color: var(--muted); font-style: italic;
+  font-family: 'Crimson Pro', serif;
+  font-size: 14px;
+}
+
+.plan-pick-btn {
+  font-size: 10px; color: var(--muted);
+  background: none; border: none;
+  font-family: 'DM Mono', monospace;
+  cursor: pointer; letter-spacing: 0.04em;
+}
+
+.survival-box {
+  background: #fff8f0;
+  border: 1.5px solid #f0d8b8;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.survival-label {
+  font-size: 9px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: #8b5e20;
+  margin-bottom: 6px;
+}
+
+.survival-q {
+  font-family: 'Crimson Pro', serif;
+  font-size: 17px; color: var(--text);
+  line-height: 1.4; margin-bottom: 10px;
+}
+
+.survival-note {
+  font-size: 11px; color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ── CLARIFY VIEW ── */
+.clarify-empty {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 12px; padding: 40px;
+  text-align: center;
+}
+
+.clarify-empty-title {
+  font-family: 'Crimson Pro', serif;
+  font-size: 26px; font-weight: 300; color: var(--muted);
+}
+
+.clarify-empty-sub {
+  font-size: 11px; color: var(--muted);
+  line-height: 1.8; letter-spacing: 0.04em;
+}
+
+.clarify-card {
+  flex: 1; display: flex; flex-direction: column;
+  padding: 20px 18px;
+  overflow-y: auto;
+}
+
+.clarify-progress {
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 0.08em; margin-bottom: 20px;
+}
+
+.clarify-task-title {
+  font-family: 'Crimson Pro', serif;
+  font-size: 26px; font-weight: 400;
+  line-height: 1.35; margin-bottom: 20px;
+  color: var(--text);
+}
+
+.clarify-section { margin-bottom: 20px; }
+
+.clarify-q {
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.clarify-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 16px; color: var(--text);
+  outline: none; resize: none;
+  line-height: 1.5;
+}
+.clarify-input:focus { border-color: var(--text); }
+.clarify-input::placeholder { color: var(--muted); font-style: italic; }
+
+.toggle-row {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+
+.toggle-btn {
+  padding: 7px 14px;
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.06em;
+  cursor: pointer; color: var(--muted);
+  transition: all 0.12s;
+}
+.toggle-btn.on {
+  background: var(--text); color: var(--bg);
+  border-color: var(--text);
+}
+.toggle-btn.frog-on {
+  background: var(--frog); color: #fff;
+  border-color: var(--frog);
+}
+.toggle-btn.avoid-on {
+  background: var(--avoidance); color: #fff;
+  border-color: var(--avoidance);
+}
+
+.clarify-actions {
+  margin-top: auto; padding-top: 20px;
+  display: flex; gap: 10px;
+}
+
+.btn-primary {
+  flex: 1; padding: 13px;
+  background: var(--text); color: var(--bg);
+  border: none; border-radius: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  padding: 13px 18px;
+  background: none; color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+/* ── TASK PICKER MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 20; display: none;
+  align-items: flex-end;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+
+.modal-sheet {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
+  width: 100%;
+  max-height: 70dvh;
+  display: flex; flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 0.24s cubic-bezier(0.32,0.72,0,1);
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+
+.modal-header {
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  justify-content: space-between; flex-shrink: 0;
+}
+
+.modal-title {
+  font-family: 'Crimson Pro', serif;
+  font-size: 18px; font-weight: 400;
+}
+
+.modal-close {
+  background: none; border: none;
+  color: var(--muted); font-size: 22px;
+  cursor: pointer; line-height: 1; padding: 0 2px;
+}
+
+.modal-list { overflow-y: auto; padding: 10px 18px 24px; }
+
+.modal-task-item {
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+}
+.modal-task-item:last-child { border-bottom: none; }
+.modal-task-item:active { background: var(--bg); }
+
+.modal-task-text { font-size: 14px; flex: 1; }
+.modal-task-flag { font-size: 9px; color: var(--frog); letter-spacing: 0.06em; }
+
+/* ── CONTEXT MENU ── */
+.ctx-menu {
+  position: fixed; z-index: 30;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+  overflow: hidden;
+  display: none;
+  min-width: 160px;
+}
+.ctx-menu.open { display: block; }
+
+.ctx-item {
+  padding: 12px 16px;
+  font-size: 13px; cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.ctx-item:last-child { border-bottom: none; }
+.ctx-item:active { background: var(--bg); }
+.ctx-item.danger { color: var(--avoidance); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 80px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: var(--bg);
+  padding: 9px 18px; border-radius: 40px;
+  font-size: 11px; letter-spacing: 0.04em;
+  pointer-events: none; opacity: 0;
+  transition: all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  z-index: 100; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authScreen">
+  <div class="auth-word">Clarity</div>
+  <div class="auth-tagline">capture · clarify · do<br>a system for getting things done</div>
+  <button class="auth-btn" id="signInBtn">
+    <svg width="16" height="16" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.961L3.964 6.293C4.672 4.166 6.656 3.58 9 3.58z"/></svg>
+    Sign in with Google
+  </button>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- CAPTURE TAB -->
+  <div class="view active" id="viewCapture">
+    <div class="view-header">
+      <span class="view-title">Inbox</span>
+      <button class="header-action" id="btnClarifyMode">clarify →</button>
+    </div>
+    <div class="capture-input-wrap">
+      <textarea class="capture-input" id="captureInput" placeholder="what's on your mind?" rows="1"></textarea>
+      <div class="capture-hint">press enter to capture · no judgment · just get it out</div>
+    </div>
+    <div class="task-list" id="taskList"></div>
+  </div>
+
+  <!-- PLAN TAB -->
+  <div class="view" id="viewPlan">
+    <div class="view-header">
+      <span class="view-title">Today</span>
+      <button class="header-action" id="btnResetPlan">reset</button>
+    </div>
+    <div class="plan-scroll">
+      <div class="plan-date" id="planDate"></div>
+
+      <div class="frog-slot">
+        <div class="frog-label">🐸 the frog — do this first</div>
+        <div class="frog-task empty" id="frogTaskName">no frog selected</div>
+        <button class="frog-select-btn" id="btnPickFrog">pick frog →</button>
+      </div>
+
+      <div class="plan-section">
+        <div class="task-section-label">2–3 other things</div>
+        <div id="planSlots"></div>
+        <button class="frog-select-btn" style="border-color:var(--border);color:var(--muted);margin-top:4px" id="btnAddPlanTask">+ add task</button>
+      </div>
+
+      <div class="survival-box">
+        <div class="survival-label">⚡ survival mode</div>
+        <div class="survival-q">Having a rough day?</div>
+        <div class="survival-note">
+          You don't have to do everything. Pick one thing — the smallest possible action — and do just that.<br><br>
+          <strong>What's one thing you could do in the next 5 minutes?</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLARIFY TAB -->
+  <div class="view" id="viewClarify">
+    <div class="view-header">
+      <span class="view-title">Clarify</span>
+      <span class="header-action" id="clarifyCount"></span>
+    </div>
+    <div id="clarifyContent"></div>
+  </div>
+
+  <!-- NAV -->
+  <nav>
+    <button class="nav-btn active" data-view="viewCapture">
+      <span class="nav-icon">📥</span>inbox
+    </button>
+    <button class="nav-btn" data-view="viewPlan">
+      <span class="nav-icon">🗓</span>today
+    </button>
+    <button class="nav-btn" data-view="viewClarify">
+      <span class="nav-icon">🔍</span>clarify
+    </button>
+  </nav>
+</div>
+
+<!-- TASK PICKER MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Pick a task</div>
+      <button class="modal-close" id="modalClose">×</button>
+    </div>
+    <div class="modal-list" id="modalList"></div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-item" id="ctxClarify">🔍 Clarify this</div>
+  <div class="ctx-item" id="ctxFrog">🐸 Mark as frog</div>
+  <div class="ctx-item" id="ctxAvoid">⚠️ Flag: avoidance</div>
+  <div class="ctx-item" id="ctxDone">✓ Mark done</div>
+  <div class="ctx-item danger" id="ctxDelete">✕ Delete</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+const CLIENT_ID = '341636370602-vspf5ohcjah8ue6v132qhrh135q2uaq8.apps.googleusercontent.com';
+const SCOPES    = 'https://www.googleapis.com/auth/tasks';
+const LIST_NAME = 'Clarity';
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let accessToken = null, tokenExpiry = 0;
+let taskListId  = null;
+let tasks       = [];         // raw task objects from API + local metadata
+let plan        = { frog: null, slots: [] }; // stored in localStorage
+let clarifyQueue = [];        // tasks needing clarification
+let clarifyIdx   = 0;
+let ctxTaskId    = null;
+let modalCallback = null;
+
+// ── AUTH ──────────────────────────────────────────────────────────────────────
+document.getElementById('signInBtn').onclick = () => {
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID, scope: SCOPES,
+    callback: (resp) => {
+      if (resp.error) { showToast('Sign-in failed'); return; }
+      accessToken = resp.access_token;
+      tokenExpiry  = Date.now() + resp.expires_in * 1000;
+      localStorage.setItem('clarity_token', JSON.stringify({ token: accessToken, expiry: tokenExpiry }));
+      startApp();
+    }
+  });
+  client.requestAccessToken();
+};
+
+function initAuth() {
+  const saved = localStorage.getItem('clarity_token');
+  if (saved) {
+    const p = JSON.parse(saved);
+    if (p.expiry > Date.now() + 60000) {
+      accessToken = p.token; tokenExpiry = p.expiry;
+      startApp(); return;
+    }
+  }
+  document.getElementById('authScreen').style.display = 'flex';
+}
+
+async function getToken() {
+  if (Date.now() > tokenExpiry - 120000) {
+    await new Promise(resolve => {
+      const client = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID, scope: SCOPES, prompt: '',
+        callback: (resp) => {
+          if (resp.access_token) {
+            accessToken = resp.access_token;
+            tokenExpiry  = Date.now() + resp.expires_in * 1000;
+            localStorage.setItem('clarity_token', JSON.stringify({ token: accessToken, expiry: tokenExpiry }));
+          }
+          resolve();
+        }
+      });
+      client.requestAccessToken();
+    });
+  }
+  return accessToken;
+}
+
+// ── TASKS API ─────────────────────────────────────────────────────────────────
+async function tasksReq(method, path, body) {
+  const tok = await getToken();
+  const res = await fetch(`https://tasks.googleapis.com/tasks/v1${path}`, {
+    method,
+    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) throw new Error(`Tasks API: ${res.status}`);
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+async function ensureTaskList() {
+  const data = await tasksReq('GET', '/users/@me/lists');
+  const existing = (data.items || []).find(l => l.title === LIST_NAME);
+  if (existing) { taskListId = existing.id; return; }
+  const created = await tasksReq('POST', '/users/@me/lists', { title: LIST_NAME });
+  taskListId = created.id;
+}
+
+async function fetchTasks() {
+  const data = await tasksReq('GET', `/lists/${taskListId}/tasks?showCompleted=true&maxResults=100`);
+  const raw = (data.items || []);
+  // Merge with local metadata (frog, avoidance, nextAction, complex flags)
+  const meta = JSON.parse(localStorage.getItem('clarity_meta') || '{}');
+  tasks = raw.map(t => ({
+    ...t,
+    isFrog:      meta[t.id]?.isFrog      || false,
+    isAvoidance: meta[t.id]?.isAvoidance || false,
+    isComplex:   meta[t.id]?.isComplex   || false,
+    nextAction:  meta[t.id]?.nextAction  || '',
+    clarified:   meta[t.id]?.clarified   || false,
+  }));
+}
+
+function saveMeta() {
+  const meta = {};
+  tasks.forEach(t => {
+    meta[t.id] = {
+      isFrog: t.isFrog, isAvoidance: t.isAvoidance,
+      isComplex: t.isComplex, nextAction: t.nextAction,
+      clarified: t.clarified
+    };
+  });
+  localStorage.setItem('clarity_meta', JSON.stringify(meta));
+}
+
+async function createTask(title) {
+  const t = await tasksReq('POST', `/lists/${taskListId}/tasks`, { title });
+  tasks.unshift({ ...t, isFrog: false, isAvoidance: false, isComplex: false, nextAction: '', clarified: false });
+  saveMeta();
+  return t;
+}
+
+async function completeTask(taskId) {
+  await tasksReq('PATCH', `/lists/${taskListId}/tasks/${taskId}`, { status: 'completed' });
+  const t = tasks.find(x => x.id === taskId);
+  if (t) { t.status = 'completed'; t.completed = new Date().toISOString(); }
+  saveMeta();
+}
+
+async function deleteTask(taskId) {
+  await tasksReq('DELETE', `/lists/${taskListId}/tasks/${taskId}`);
+  tasks = tasks.filter(x => x.id !== taskId);
+  saveMeta();
+}
+
+async function uncompleteTask(taskId) {
+  await tasksReq('PATCH', `/lists/${taskListId}/tasks/${taskId}`, { status: 'needsAction', completed: null });
+  const t = tasks.find(x => x.id === taskId);
+  if (t) { t.status = 'needsAction'; t.completed = null; }
+  saveMeta();
+}
+
+// ── PLAN STORAGE ──────────────────────────────────────────────────────────────
+function loadPlan() {
+  const saved = localStorage.getItem('clarity_plan');
+  if (saved) {
+    const p = JSON.parse(saved);
+    const today = new Date().toDateString();
+    if (p.date === today) { plan = p; return; }
+  }
+  plan = { date: new Date().toDateString(), frog: null, slots: [null, null, null] };
+  savePlan();
+}
+
+function savePlan() {
+  localStorage.setItem('clarity_plan', JSON.stringify(plan));
+}
+
+// ── START APP ─────────────────────────────────────────────────────────────────
+async function startApp() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('app').classList.add('on');
+  try {
+    await ensureTaskList();
+    await fetchTasks();
+    loadPlan();
+    renderAll();
+  } catch(e) {
+    console.error(e);
+    showToast('Error loading tasks');
+  }
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderTaskList();
+  renderPlan();
+  renderClarify();
+}
+
+function renderTaskList() {
+  const el = document.getElementById('taskList');
+  const active = tasks.filter(t => t.status !== 'completed');
+  const done   = tasks.filter(t => t.status === 'completed').slice(0, 5);
+
+  let html = '';
+
+  if (active.length === 0 && done.length === 0) {
+    html = `<div style="padding:40px 0;text-align:center;color:var(--muted);font-family:'Crimson Pro',serif;font-size:18px;font-style:italic">inbox zero 🎉</div>`;
+  }
+
+  // Frogs first, then rest
+  const frogs  = active.filter(t => t.isFrog);
+  const others = active.filter(t => !t.isFrog);
+  const sorted = [...frogs, ...others];
+
+  sorted.forEach(t => { html += taskHTML(t); });
+
+  if (done.length) {
+    html += `<div class="task-section-label">recently completed</div>`;
+    done.forEach(t => { html += taskHTML(t, true); });
+  }
+
+  el.innerHTML = html;
+  el.querySelectorAll('.task-check').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      const id = e.currentTarget.dataset.id;
+      const t  = tasks.find(x => x.id === id);
+      if (!t) return;
+      if (t.status === 'completed') { await uncompleteTask(id); }
+      else { await completeTask(id); }
+      renderAll();
+    });
+  });
+  el.querySelectorAll('.task-menu-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      openCtxMenu(btn.dataset.id, e);
+    });
+  });
+}
+
+function taskHTML(t, isDone = false) {
+  const done = t.status === 'completed' || isDone;
+  let cls = 'task-item';
+  if (t.isFrog && !done) cls += ' is-frog';
+  if (t.isAvoidance && !done) cls += ' is-avoidance';
+  if (done) cls += ' is-done';
+
+  let flags = '';
+  if (t.isFrog)      flags += `<span class="flag frog">🐸 frog</span>`;
+  if (t.isAvoidance) flags += `<span class="flag avoid">⚠ avoiding</span>`;
+  if (t.isComplex)   flags += `<span class="flag complex">◈ complex</span>`;
+
+  const nextAction = t.nextAction ? `<div class="task-next">→ ${t.nextAction}</div>` : '';
+
+  return `<div class="${cls}">
+    <button class="task-check ${done ? 'checked' : ''}" data-id="${t.id}"></button>
+    <div class="task-body">
+      <div class="task-title">${escHtml(t.title)}</div>
+      ${nextAction}
+      ${flags ? `<div class="task-flags">${flags}</div>` : ''}
+    </div>
+    ${!done ? `<button class="task-menu-btn" data-id="${t.id}">⋯</button>` : ''}
+  </div>`;
+}
+
+function renderPlan() {
+  const dateEl = document.getElementById('planDate');
+  dateEl.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase();
+
+  // Frog
+  const frogTask = plan.frog ? tasks.find(t => t.id === plan.frog) : null;
+  const frogNameEl = document.getElementById('frogTaskName');
+  if (frogTask) {
+    frogNameEl.textContent = frogTask.title;
+    frogNameEl.classList.remove('empty');
+  } else {
+    frogNameEl.textContent = 'no frog selected';
+    frogNameEl.classList.add('empty');
+  }
+
+  // Slots
+  const slotsEl = document.getElementById('planSlots');
+  let html = '';
+  for (let i = 0; i < 3; i++) {
+    const tid = plan.slots[i];
+    const t   = tid ? tasks.find(x => x.id === tid) : null;
+    html += `<div class="plan-item ${t ? 'filled' : ''}">
+      <span class="plan-num">${i+1}</span>
+      <span class="plan-task-name ${t ? '' : 'empty'}">${t ? escHtml(t.title) : 'pick a task…'}</span>
+      <button class="plan-pick-btn" data-slot="${i}">${t ? 'change' : 'pick'}</button>
+    </div>`;
+  }
+  slotsEl.innerHTML = html;
+  slotsEl.querySelectorAll('.plan-pick-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const slot = parseInt(e.currentTarget.dataset.slot);
+      openModal('Pick a task', activeTasks(), (tid) => {
+        plan.slots[slot] = tid; savePlan(); renderPlan();
+      });
+    });
+  });
+}
+
+function renderClarify() {
+  clarifyQueue = tasks.filter(t => t.status !== 'completed' && !t.clarified);
+  const count  = clarifyQueue.length;
+  document.getElementById('clarifyCount').textContent = count ? `${count} to clarify` : 'all clear';
+
+  const el = document.getElementById('clarifyContent');
+  if (count === 0) {
+    el.innerHTML = `<div class="clarify-empty">
+      <div class="clarify-empty-title">All clarified</div>
+      <div class="clarify-empty-sub">Your inbox is ready.<br>Head to Today to plan your day.</div>
+    </div>`;
+    return;
+  }
+
+  if (clarifyIdx >= count) clarifyIdx = 0;
+  const t = clarifyQueue[clarifyIdx];
+
+  el.innerHTML = `<div class="clarify-card">
+    <div class="clarify-progress">${clarifyIdx + 1} of ${count}</div>
+    <div class="clarify-task-title">${escHtml(t.title)}</div>
+
+    <div class="clarify-section">
+      <div class="clarify-q">What is the actual next physical action?</div>
+      <textarea class="clarify-input" id="ci-next" rows="2"
+        placeholder="e.g. open browser and search for…">${escHtml(t.nextAction || '')}</textarea>
+    </div>
+
+    <div class="clarify-section">
+      <div class="clarify-q">Is this a frog? (important, uncomfortable, keeps getting avoided)</div>
+      <div class="toggle-row">
+        <button class="toggle-btn ${t.isFrog ? 'frog-on' : ''}" id="ci-frog">🐸 Yes, it's a frog</button>
+        <button class="toggle-btn ${!t.isFrog ? 'on' : ''}" id="ci-notfrog">Not really</button>
+      </div>
+    </div>
+
+    <div class="clarify-section">
+      <div class="clarify-q">Are you avoiding this? If so, why?</div>
+      <div class="toggle-row">
+        <button class="toggle-btn ${t.isAvoidance ? 'avoid-on' : ''}" id="ci-avoid">⚠ Yes</button>
+        <button class="toggle-btn ${!t.isAvoidance ? 'on' : ''}" id="ci-notavoid">No</button>
+      </div>
+    </div>
+
+    <div class="clarify-section">
+      <div class="clarify-q">Is this multi-step / complex?</div>
+      <div class="toggle-row">
+        <button class="toggle-btn ${t.isComplex ? 'on' : ''}" id="ci-complex">◈ Yes</button>
+        <button class="toggle-btn ${!t.isComplex ? 'on' : ''}" id="ci-notcomplex">No</button>
+      </div>
+    </div>
+
+    <div class="clarify-actions">
+      <button class="btn-secondary" id="ci-skip">skip →</button>
+      <button class="btn-primary" id="ci-save">save & next →</button>
+    </div>
+  </div>`;
+
+  // Toggle logic
+  function toggle(onId, offId, field) {
+    document.getElementById(onId).addEventListener('click', () => {
+      t[field] = true;
+      document.getElementById(onId).classList.add(onId.includes('frog') ? 'frog-on' : onId.includes('avoid') ? 'avoid-on' : 'on');
+      document.getElementById(offId).classList.remove('on', 'frog-on', 'avoid-on');
+    });
+    document.getElementById(offId).addEventListener('click', () => {
+      t[field] = false;
+      document.getElementById(offId).classList.add('on');
+      document.getElementById(onId).classList.remove('on', 'frog-on', 'avoid-on');
+    });
+  }
+
+  toggle('ci-frog',       'ci-notfrog',    'isFrog');
+  toggle('ci-avoid',      'ci-notavoid',   'isAvoidance');
+  toggle('ci-complex',    'ci-notcomplex', 'isComplex');
+
+  document.getElementById('ci-save').addEventListener('click', () => {
+    t.nextAction = document.getElementById('ci-next').value.trim();
+    t.clarified  = true;
+    saveMeta();
+    clarifyIdx++;
+    renderAll();
+    showToast('saved');
+  });
+
+  document.getElementById('ci-skip').addEventListener('click', () => {
+    clarifyIdx++; renderClarify();
+  });
+}
+
+// ── CAPTURE ───────────────────────────────────────────────────────────────────
+const captureInput = document.getElementById('captureInput');
+captureInput.addEventListener('keydown', async e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    const val = captureInput.value.trim();
+    if (!val) return;
+    captureInput.value = '';
+    captureInput.style.height = 'auto';
+    try {
+      await createTask(val);
+      renderAll();
+      showToast('captured');
+    } catch(err) { showToast('error saving'); }
+  }
+});
+
+// Auto-resize textarea
+captureInput.addEventListener('input', () => {
+  captureInput.style.height = 'auto';
+  captureInput.style.height = captureInput.scrollHeight + 'px';
+});
+
+// ── PLAN ACTIONS ──────────────────────────────────────────────────────────────
+document.getElementById('btnPickFrog').addEventListener('click', () => {
+  openModal('Pick your frog 🐸', activeTasks(true), (tid) => {
+    plan.frog = tid; savePlan(); renderPlan();
+  });
+});
+
+document.getElementById('btnAddPlanTask').addEventListener('click', () => {
+  // Find first empty slot
+  const emptyIdx = plan.slots.findIndex(s => !s);
+  const slot = emptyIdx >= 0 ? emptyIdx : 2;
+  openModal('Pick a task', activeTasks(), (tid) => {
+    plan.slots[slot] = tid; savePlan(); renderPlan();
+  });
+});
+
+document.getElementById('btnResetPlan').addEventListener('click', () => {
+  if (!confirm('Clear today\'s plan?')) return;
+  plan = { date: new Date().toDateString(), frog: null, slots: [null, null, null] };
+  savePlan(); renderPlan();
+});
+
+document.getElementById('btnClarifyMode').addEventListener('click', () => {
+  switchView('viewClarify');
+});
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function activeTasks(frogsFirst = false) {
+  const active = tasks.filter(t => t.status !== 'completed');
+  if (frogsFirst) return [...active.filter(t => t.isFrog), ...active.filter(t => !t.isFrog)];
+  return active;
+}
+
+function openModal(title, taskArr, callback) {
+  document.getElementById('modalTitle').textContent = title;
+  modalCallback = callback;
+  const list = document.getElementById('modalList');
+  list.innerHTML = taskArr.map(t => `
+    <div class="modal-task-item" data-id="${t.id}">
+      <span class="modal-task-text">${escHtml(t.title)}</span>
+      ${t.isFrog ? `<span class="modal-task-flag">🐸</span>` : ''}
+    </div>`).join('');
+  list.querySelectorAll('.modal-task-item').forEach(el => {
+    el.addEventListener('click', () => {
+      closeModal();
+      if (modalCallback) modalCallback(el.dataset.id);
+    });
+  });
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+document.getElementById('modalClose').onclick = closeModal;
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+
+// ── CONTEXT MENU ──────────────────────────────────────────────────────────────
+function openCtxMenu(taskId, e) {
+  ctxTaskId = taskId;
+  const menu = document.getElementById('ctxMenu');
+  menu.classList.add('open');
+  const x = Math.min(e.clientX, window.innerWidth - 180);
+  const y = Math.min(e.clientY, window.innerHeight - 220);
+  menu.style.left = x + 'px';
+  menu.style.top  = y + 'px';
+}
+
+function closeCtxMenu() { document.getElementById('ctxMenu').classList.remove('open'); }
+
+document.getElementById('ctxClarify').onclick = () => {
+  closeCtxMenu();
+  const idx = clarifyQueue.findIndex(t => t.id === ctxTaskId);
+  if (idx >= 0) clarifyIdx = idx; else {
+    const t = tasks.find(x => x.id === ctxTaskId);
+    if (t) { t.clarified = false; saveMeta(); }
+    clarifyIdx = 0;
+  }
+  switchView('viewClarify');
+};
+
+document.getElementById('ctxFrog').onclick = () => {
+  const t = tasks.find(x => x.id === ctxTaskId);
+  if (t) { t.isFrog = !t.isFrog; saveMeta(); renderAll(); }
+  closeCtxMenu();
+};
+
+document.getElementById('ctxAvoid').onclick = () => {
+  const t = tasks.find(x => x.id === ctxTaskId);
+  if (t) { t.isAvoidance = !t.isAvoidance; saveMeta(); renderAll(); }
+  closeCtxMenu();
+};
+
+document.getElementById('ctxDone').onclick = async () => {
+  closeCtxMenu();
+  await completeTask(ctxTaskId); renderAll();
+};
+
+document.getElementById('ctxDelete').onclick = async () => {
+  if (!confirm('Delete this task?')) return;
+  closeCtxMenu();
+  await deleteTask(ctxTaskId); renderAll();
+};
+
+document.addEventListener('click', e => {
+  if (!document.getElementById('ctxMenu').contains(e.target)) closeCtxMenu();
+});
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function switchView(viewId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(viewId).classList.add('active');
+  document.querySelector(`[data-view="${viewId}"]`)?.classList.add('active');
+  if (viewId === 'viewClarify') renderClarify();
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  let tries = 0;
+  const check = setInterval(() => {
+    if (typeof google !== 'undefined' && google.accounts) {
+      clearInterval(check); initAuth();
+    } else if (++tries > 20) {
+      clearInterval(check); showToast('Google sign-in failed to load');
+    }
+  }, 200);
+});
+</script>
+</body>
+</html>
